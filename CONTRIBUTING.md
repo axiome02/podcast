@@ -47,5 +47,5 @@ the language name in the selector setup at the end of `src/main.js`.
 ## Pull requests
 
 1. Create a branch from `main`.
-2. Make sure `npm test` and `npm run build` pass (the CI checks both).
+2. Make sure `npm test` and `npm run build` pass.
 3. Describe what you changed and why. Add a screenshot for visual changes.

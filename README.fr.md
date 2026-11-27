@@ -29,6 +29,8 @@ chaque épisode, puis exportez une vidéo prête pour YouTube, Instagram, TikTok
 Il faut [Node.js](https://nodejs.org) 20 ou plus récent.
 
 ```bash
+git clone https://github.com/axiome02/podcast.git
+cd podcast
 npm install
 npm run dev        # ouvre l’application sur http://localhost:5173
 ```
@@ -38,9 +40,6 @@ npm run dev        # ouvre l’application sur http://localhost:5173
 | `npm test` | Lance les tests unitaires (Vitest) |
 | `npm run build` | Construit le site statique dans `dist/` |
 | `npm run preview` | Sert le site construit en local |
-
-Le site construit est entièrement statique. La GitHub Action incluse le publie
-automatiquement sur **GitHub Pages**.
 
 ## Styles réutilisables
 

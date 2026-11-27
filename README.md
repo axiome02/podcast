@@ -34,6 +34,8 @@ and export a video ready for YouTube, Instagram, TikTok or LinkedIn.
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
+git clone https://github.com/axiome02/podcast.git
+cd podcast
 npm install
 npm run dev        # opens the app at http://localhost:5173
 ```
@@ -45,9 +47,6 @@ Other commands:
 | `npm test` | Runs the unit tests (Vitest) |
 | `npm run build` | Builds the static site into `dist/` |
 | `npm run preview` | Serves the built site locally |
-
-The built site is fully static: you can host `dist/` anywhere. The included
-GitHub Action publishes it to **GitHub Pages** automatically (see below).
 
 ## Reusable styles
 
