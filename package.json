@@ -1,0 +1,19 @@
+{
+  "name": "wavecast",
+  "version": "0.1.0",
+  "description": "Open-source podcast studio in the browser: drop your audio, edit it, pick a reusable visual style and export a video.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["podcast", "audiogram", "audio-editor", "waveform", "visualizer", "video"],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}

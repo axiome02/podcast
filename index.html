@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wavecast — podcast audio editor &amp; video maker</title>
+    <meta name="description" content="Open-source podcast studio in your browser: edit audio, pick a reusable visual style, export a video." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" width="32" height="32" />
+        <div>
+          <h1>Wavecast</h1>
+          <p data-i18n="tagline"></p>
+        </div>
+      </div>
+      <label class="lang">
+        <span class="sr-only">Language</span>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <!-- STEP 1 — Import ---------------------------------------------------- -->
+      <section class="card" id="step-import">
+        <h2><span class="step">1</span> <span data-i18n="step1.title"></span></h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="audio-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden />
+          <strong data-i18n="step1.drop"></strong>
+          <span data-i18n="step1.or"></span>
+          <span class="button primary" data-i18n="step1.browse"></span>
+          <small data-i18n="step1.formats"></small>
+        </label>
+        <div class="row center">
+          <button type="button" class="link" id="demo-button" data-i18n="step1.demo"></button>
+        </div>
+        <p class="status" id="import-status" role="status"></p>
+      </section>
+
+      <!-- STEP 2 — Edit ------------------------------------------------------ -->
+      <section class="card" id="step-edit" hidden>
+        <h2><span class="step">2</span> <span data-i18n="step2.title"></span></h2>
+        <p class="hint" data-i18n="step2.hint"></p>
+
+        <div class="transport">
+          <button type="button" class="primary" id="play-button">
+            <span aria-hidden="true" id="play-icon">▶</span> <span id="play-label" data-i18n="step2.play"></span>
+          </button>
+          <span class="time"><span id="current-time">0:00.0</span> / <span id="total-time">0:00.0</span></span>
+          <span class="spacer"></span>
+          <button type="button" id="undo-button" data-i18n="step2.undo"></button>
+          <button type="button" id="redo-button" data-i18n="step2.redo"></button>
+        </div>
+
+        <canvas id="waveform" class="waveform"></canvas>
+
+        <div class="selection-bar">
+          <strong data-i18n="step2.selection"></strong>
+          <span id="no-selection" class="muted" data-i18n="step2.noSelection"></span>
+          <span id="selection-fields" hidden>
+            <span data-i18n="step2.from"></span>
+            <input type="text" id="selection-start" class="time-input" inputmode="decimal" />
+            <span data-i18n="step2.to"></span>
+            <input type="text" id="selection-end" class="time-input" inputmode="decimal" />
+            <button type="button" id="play-selection" data-i18n="step2.playSelection"></button>
+            <button type="button" class="link" id="clear-selection" data-i18n="step2.clear"></button>
+          </span>
+        </div>
+
+        <div class="tool-groups">
+          <div class="tool-group">
+            <h3 data-i18n="step2.onSelection"></h3>
+            <div class="row">
+              <button type="button" data-selection-tool="cut" data-i18n="step2.cut" data-i18n-title="step2.cutHelp"></button>
+              <button type="button" data-selection-tool="trim" data-i18n="step2.trim" data-i18n-title="step2.trimHelp"></button>
+              <button type="button" data-selection-tool="fadeIn" data-i18n="step2.fadeIn"></button>
+              <button type="button" data-selection-tool="fadeOut" data-i18n="step2.fadeOut"></button>
+            </div>
+            <div class="row">
+              <label class="inline"><span data-i18n="step2.volume"></span>
+                <input type="number" id="gain-db" value="3" step="1" min="-30" max="30" /> dB</label>
+              <button type="button" data-selection-tool="gain" data-i18n="step2.apply"></button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <h3 data-i18n="step2.wholeEpisode"></h3>
+            <div class="row">
+              <button type="button" id="normalize-button" data-i18n="step2.normalize" data-i18n-title="step2.normalizeHelp"></button>
+            </div>
+            <div class="row">
+              <button type="button" id="silences-button" data-i18n="step2.silences" data-i18n-title="step2.silencesHelp"></button>
+              <label class="inline"><span data-i18n="step2.silenceMax"></span>
+                <input type="number" id="silence-keep" value="0.5" step="0.1" min="0.1" max="5" /></label>
+              <label class="inline"><span data-i18n="step2.threshold"></span>
+                <input type="number" id="silence-threshold" value="-45" step="1" min="-80" max="-10" /></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row end">
+          <span class="status" id="edit-status" role="status"></span>
+          <button type="button" id="export-wav" data-i18n="step2.exportWav"></button>
+        </div>
+      </section>
+
+      <!-- STEP 3 — Visual ---------------------------------------------------- -->
+      <section class="card" id="step-visual" hidden>
+        <h2><span class="step">3</span> <span data-i18n="step3.title"></span></h2>
+
+        <div class="visual-layout">
+          <div class="preview-column">
+            <div class="preview-frame">
+              <canvas id="preview"></canvas>
+            </div>
+            <div class="export-box">
+              <div class="row">
+                <button type="button" class="primary" id="export-video" data-i18n="step4.video"></button>
+                <button type="button" id="export-png" data-i18n="step4.image"></button>
+                <button type="button" id="cancel-export" hidden data-i18n="step4.cancel"></button>
+              </div>
+              <progress id="export-progress" max="1" value="0" hidden></progress>
+              <p class="status" id="export-status" role="status"></p>
+              <p class="hint" data-i18n="step4.note"></p>
+            </div>
+          </div>
+
+          <form class="controls" id="style-form" autocomplete="off" onsubmit="return false">
+            <fieldset>
+              <legend data-i18n="step3.episode"></legend>
+              <label><span data-i18n="step3.titleLabel"></span>
+                <input type="text" id="episode-title" data-i18n-placeholder="step3.titlePlaceholder" /></label>
+              <label><span data-i18n="step3.subtitleLabel"></span>
+                <input type="text" id="episode-subtitle" data-i18n-placeholder="step3.subtitlePlaceholder" /></label>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.style"></legend>
+              <p class="hint" data-i18n="step3.styleHelp"></p>
+              <select id="preset-select"></select>
+              <div class="row">
+                <button type="button" id="save-preset" data-i18n="step3.save"></button>
+                <button type="button" id="delete-preset" data-i18n="step3.delete"></button>
+              </div>
+              <div class="row">
+                <button type="button" class="link" id="export-style" data-i18n="step3.exportStyle"></button>
+                <label class="link">
+                  <input type="file" id="import-style" accept=".json,application/json" hidden />
+                  <span data-i18n="step3.importStyle"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.format"></legend>
+              <div class="segmented">
+                <label><input type="radio" name="format" value="square" data-style="format" /><span data-i18n="format.square"></span></label>
+                <label><input type="radio" name="format" value="portrait" data-style="format" /><span data-i18n="format.portrait"></span></label>
+                <label><input type="radio" name="format" value="landscape" data-style="format" /><span data-i18n="format.landscape"></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.visualization"></legend>
+              <select data-style="waveform.type">
+                <option value="bars" data-i18n="wave.bars"></option>
+                <option value="mirror" data-i18n="wave.mirror"></option>
+                <option value="line" data-i18n="wave.line"></option>
+                <option value="circle" data-i18n="wave.circle"></option>
+              </select>
+              <div class="grid-2">
+                <label><span data-i18n="step3.color"></span><input type="color" data-style="waveform.color" /></label>
+                <label><span data-i18n="step3.barCount"></span><input type="range" min="16" max="96" step="4" data-style="waveform.bars" /></label>
+                <label><span data-i18n="step3.sensitivity"></span><input type="range" min="0.4" max="2.5" step="0.1" data-style="waveform.sensitivity" /></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.background"></legend>
+              <select data-style="background.type">
+                <option value="solid" data-i18n="bg.solid"></option>
+                <option value="linear" data-i18n="bg.linear"></option>
+                <option value="radial" data-i18n="bg.radial"></option>
+              </select>
+              <div class="grid-2">
+                <label><span><span data-i18n="step3.color"></span> 1</span><input type="color" data-style="background.color1" /></label>
+                <label class="needs-gradient"><span><span data-i18n="step3.color"></span> 2</span><input type="color" data-style="background.color2" /></label>
+                <label class="needs-linear"><span data-i18n="step3.angle"></span><input type="range" min="0" max="360" step="5" data-style="background.angle" /></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.cover"></legend>
+              <div class="row">
+                <label class="button">
+                  <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp" hidden />
+                  <span data-i18n="step3.chooseImage"></span>
+                </label>
+                <button type="button" class="link" id="remove-image" data-i18n="step3.removeImage"></button>
+              </div>
+              <label><span data-i18n="step3.shape"></span>
+                <select data-style="image.shape">
+                  <option value="rounded" data-i18n="shape.rounded"></option>
+                  <option value="circle" data-i18n="shape.circle"></option>
+                  <option value="square" data-i18n="shape.square"></option>
+                </select>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.text"></legend>
+              <div class="grid-2">
+                <label><span data-i18n="step3.color"></span><input type="color" data-style="text.color" /></label>
+                <label><span data-i18n="step3.font"></span>
+                  <select data-style="text.font">
+                    <option value="sans" data-i18n="font.sans"></option>
+                    <option value="serif" data-i18n="font.serif"></option>
+                    <option value="mono" data-i18n="font.mono"></option>
+                    <option value="rounded" data-i18n="font.rounded"></option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend data-i18n="step3.progressBar"></legend>
+              <div class="grid-2">
+                <label class="check"><input type="checkbox" data-style="progress.show" /><span data-i18n="step3.show"></span></label>
+                <label><span data-i18n="step3.color"></span><input type="color" data-style="progress.color" /></label>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span data-i18n="footer"></span>
+      · <a href="https://github.com/" id="repo-link" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
